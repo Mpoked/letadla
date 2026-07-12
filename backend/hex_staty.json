@@ -1,0 +1,338 @@
+[
+ {
+  "start": "100000",
+  "end": "1fffff",
+  "iso": "RU",
+  "name": "Rusko"
+ },
+ {
+  "start": "300000",
+  "end": "33ffff",
+  "iso": "IT",
+  "name": "Itálie"
+ },
+ {
+  "start": "340000",
+  "end": "37ffff",
+  "iso": "ES",
+  "name": "Španělsko"
+ },
+ {
+  "start": "380000",
+  "end": "3bffff",
+  "iso": "FR",
+  "name": "Francie"
+ },
+ {
+  "start": "3c0000",
+  "end": "3fffff",
+  "iso": "DE",
+  "name": "Německo"
+ },
+ {
+  "start": "400000",
+  "end": "43ffff",
+  "iso": "GB",
+  "name": "Velká Británie"
+ },
+ {
+  "start": "440000",
+  "end": "447fff",
+  "iso": "AT",
+  "name": "Rakousko"
+ },
+ {
+  "start": "448000",
+  "end": "44ffff",
+  "iso": "BE",
+  "name": "Belgie"
+ },
+ {
+  "start": "450000",
+  "end": "457fff",
+  "iso": "BG",
+  "name": "Bulharsko"
+ },
+ {
+  "start": "458000",
+  "end": "45ffff",
+  "iso": "DK",
+  "name": "Dánsko"
+ },
+ {
+  "start": "460000",
+  "end": "467fff",
+  "iso": "FI",
+  "name": "Finsko"
+ },
+ {
+  "start": "468000",
+  "end": "46ffff",
+  "iso": "GR",
+  "name": "Řecko"
+ },
+ {
+  "start": "470000",
+  "end": "477fff",
+  "iso": "HU",
+  "name": "Maďarsko"
+ },
+ {
+  "start": "478000",
+  "end": "47ffff",
+  "iso": "NO",
+  "name": "Norsko"
+ },
+ {
+  "start": "480000",
+  "end": "487fff",
+  "iso": "NL",
+  "name": "Nizozemsko"
+ },
+ {
+  "start": "488000",
+  "end": "48ffff",
+  "iso": "PL",
+  "name": "Polsko"
+ },
+ {
+  "start": "490000",
+  "end": "497fff",
+  "iso": "PT",
+  "name": "Portugalsko"
+ },
+ {
+  "start": "498000",
+  "end": "49ffff",
+  "iso": "CZ",
+  "name": "Česko"
+ },
+ {
+  "start": "4a0000",
+  "end": "4a7fff",
+  "iso": "RO",
+  "name": "Rumunsko"
+ },
+ {
+  "start": "4a8000",
+  "end": "4affff",
+  "iso": "SE",
+  "name": "Švédsko"
+ },
+ {
+  "start": "4b0000",
+  "end": "4b7fff",
+  "iso": "CH",
+  "name": "Švýcarsko"
+ },
+ {
+  "start": "4b8000",
+  "end": "4bffff",
+  "iso": "TR",
+  "name": "Turecko"
+ },
+ {
+  "start": "4c0000",
+  "end": "4c7fff",
+  "iso": "RS",
+  "name": "Srbsko"
+ },
+ {
+  "start": "4c8000",
+  "end": "4c83ff",
+  "iso": "CY",
+  "name": "Kypr"
+ },
+ {
+  "start": "4ca000",
+  "end": "4cafff",
+  "iso": "IE",
+  "name": "Irsko"
+ },
+ {
+  "start": "4cc000",
+  "end": "4ccfff",
+  "iso": "IS",
+  "name": "Island"
+ },
+ {
+  "start": "4d0000",
+  "end": "4d03ff",
+  "iso": "LU",
+  "name": "Lucembursko"
+ },
+ {
+  "start": "4d2000",
+  "end": "4d23ff",
+  "iso": "MT",
+  "name": "Malta"
+ },
+ {
+  "start": "4d4000",
+  "end": "4d43ff",
+  "iso": "MC",
+  "name": "Monako"
+ },
+ {
+  "start": "500000",
+  "end": "5003ff",
+  "iso": "SM",
+  "name": "San Marino"
+ },
+ {
+  "start": "501000",
+  "end": "5013ff",
+  "iso": "AL",
+  "name": "Albánie"
+ },
+ {
+  "start": "501c00",
+  "end": "501fff",
+  "iso": "HR",
+  "name": "Chorvatsko"
+ },
+ {
+  "start": "502c00",
+  "end": "502fff",
+  "iso": "LV",
+  "name": "Lotyšsko"
+ },
+ {
+  "start": "503c00",
+  "end": "503fff",
+  "iso": "LT",
+  "name": "Litva"
+ },
+ {
+  "start": "504c00",
+  "end": "504fff",
+  "iso": "MD",
+  "name": "Moldavsko"
+ },
+ {
+  "start": "505c00",
+  "end": "505fff",
+  "iso": "SK",
+  "name": "Slovensko"
+ },
+ {
+  "start": "506c00",
+  "end": "506fff",
+  "iso": "SI",
+  "name": "Slovinsko"
+ },
+ {
+  "start": "508000",
+  "end": "50ffff",
+  "iso": "UA",
+  "name": "Ukrajina"
+ },
+ {
+  "start": "510000",
+  "end": "5103ff",
+  "iso": "BY",
+  "name": "Bělorusko"
+ },
+ {
+  "start": "511000",
+  "end": "5113ff",
+  "iso": "EE",
+  "name": "Estonsko"
+ },
+ {
+  "start": "512c00",
+  "end": "512fff",
+  "iso": "MK",
+  "name": "Severní Makedonie"
+ },
+ {
+  "start": "513c00",
+  "end": "513fff",
+  "iso": "BA",
+  "name": "Bosna a Hercegovina"
+ },
+ {
+  "start": "516000",
+  "end": "5163ff",
+  "iso": "ME",
+  "name": "Černá Hora"
+ },
+ {
+  "start": "700000",
+  "end": "700fff",
+  "iso": "AF",
+  "name": "Afghánistán"
+ },
+ {
+  "start": "710000",
+  "end": "717fff",
+  "iso": "SA",
+  "name": "Saúdská Arábie"
+ },
+ {
+  "start": "738000",
+  "end": "73ffff",
+  "iso": "IL",
+  "name": "Izrael"
+ },
+ {
+  "start": "760000",
+  "end": "767fff",
+  "iso": "PK",
+  "name": "Pákistán"
+ },
+ {
+  "start": "780000",
+  "end": "7bffff",
+  "iso": "CN",
+  "name": "Čína"
+ },
+ {
+  "start": "7c0000",
+  "end": "7fffff",
+  "iso": "AU",
+  "name": "Austrálie"
+ },
+ {
+  "start": "800000",
+  "end": "83ffff",
+  "iso": "IN",
+  "name": "Indie"
+ },
+ {
+  "start": "840000",
+  "end": "87ffff",
+  "iso": "JP",
+  "name": "Japonsko"
+ },
+ {
+  "start": "880000",
+  "end": "887fff",
+  "iso": "TH",
+  "name": "Thajsko"
+ },
+ {
+  "start": "896000",
+  "end": "896fff",
+  "iso": "AE",
+  "name": "Spojené arabské emiráty"
+ },
+ {
+  "start": "a00000",
+  "end": "afffff",
+  "iso": "US",
+  "name": "USA"
+ },
+ {
+  "start": "c00000",
+  "end": "c3ffff",
+  "iso": "CA",
+  "name": "Kanada"
+ },
+ {
+  "start": "e40000",
+  "end": "e7ffff",
+  "iso": "BR",
+  "name": "Brazílie"
+ }
+]

@@ -1,0 +1,528 @@
+/* ================= flightradar1090 – styl =================
+   Theme: Matrix terminal (styl.txt) – černá + #00FF41,
+   ostré rohy, zelený glow. Fonty vlastní (lokálně):
+   Rubik Mono One (nadpisy), Outfit (text),
+   Kanit 700 italic (číselné údaje)                        */
+
+@font-face {
+  font-family: 'Rubik Mono One';
+  font-style: normal; font-weight: 400;
+  src: url('fonts/rubikmono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2191, U+2193;
+}
+@font-face {
+  font-family: 'Rubik Mono One';
+  font-style: normal; font-weight: 400;
+  src: url('fonts/rubikmono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+2113;
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal; font-weight: 300 700;
+  src: url('fonts/outfit-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2191, U+2193;
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal; font-weight: 300 700;
+  src: url('fonts/outfit-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+2113;
+}
+@font-face {
+  font-family: 'Kanit';
+  font-style: italic; font-weight: 700;
+  src: url('fonts/kanit-bi-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2191, U+2193;
+}
+@font-face {
+  font-family: 'Kanit';
+  font-style: italic; font-weight: 700;
+  src: url('fonts/kanit-bi-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+2113;
+}
+
+/* ---------- barvy (Matrix, dle styl.txt) ---------- */
+:root {
+  --bg: #000000;
+  --panel: rgba(5, 5, 5, 0.92);
+  --panel-solid: #050505;
+  --line: #003B00;
+  --text: #00FF41;
+  --muted: #008F11;
+  --hover: rgba(0, 255, 65, 0.08);
+  --c1: #003B00;                 /* tmavý akcent (badge, scrollbar) */
+  --c2: #008F11;                 /* střední zelená */
+  --c3: #00FF41;                 /* jasná zelená */
+  --c4: #00FF41;                 /* highlight */
+  --danger: #FF0000;
+  --danger-soft: rgba(255, 0, 0, 0.10);
+  --soft: rgba(0, 255, 65, 0.05);    /* pozadí boxů a karet */
+  --soft2: rgba(0, 59, 0, 0.30);     /* pozadí záznamů/trasy */
+  --sep: rgba(0, 59, 0, 0.55);       /* oddělovače řádků */
+  --glow: 0 0 10px rgba(0, 255, 65, 0.20);
+  --glow-strong: 0 0 15px rgba(0, 255, 65, 0.40);
+  --font: 'Outfit', 'Segoe UI', 'Arial', sans-serif;
+  --font-head: 'Rubik Mono One', 'Segoe UI', monospace;
+  --font-num: 'Kanit', 'Segoe UI', sans-serif;
+  /* mapové prvky (čte je app.js); ikony letadel modré (původní barva) */
+  --ac-normal: #00c0f3;
+  --ac-mil: #FF0000;
+  --ac-sel: #FFFFFF;
+  --ac-stroke: #000000;
+  --trail: #008F11;
+  --trail-old: #003B00;
+  --ring-col: #003B00;
+}
+body.light-ui {
+  --bg: #eef7ee;
+  --panel: rgba(255, 255, 255, 0.94);
+  --panel-solid: #ffffff;
+  --line: rgba(0, 59, 0, 0.35);
+  --text: #062d06;
+  --muted: #0a7a14;
+  --hover: rgba(0, 143, 17, 0.10);
+  --c1: #008F11;
+  --c2: #00a31b;
+  --c3: #067a12;
+  --c4: #067a12;
+  --danger: #c40000;
+  --danger-soft: rgba(196, 0, 0, 0.08);
+  --soft: rgba(0, 143, 17, 0.06);
+  --soft2: rgba(0, 143, 17, 0.10);
+  --sep: rgba(0, 59, 0, 0.15);
+  --glow: none;
+  --glow-strong: none;
+  --ac-normal: #00a0d8;
+  --ac-mil: #d40000;
+  --ac-sel: #062d06;
+  --ac-stroke: #ffffff;
+  --trail: #008F11;
+  --trail-old: #9ccf9c;
+  --ring-col: rgba(0, 59, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  letter-spacing: 0.04em;
+  overflow: hidden;
+}
+
+#map { position: absolute; inset: 0; background: var(--bg); }
+
+.hidden { display: none !important; }
+
+/* ---------------- panely ---------------- */
+.panel {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: 350px; max-width: 92vw;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  border-right: 1px solid var(--line);
+  box-shadow: var(--glow);
+  z-index: 1100;
+  display: flex; flex-direction: column;
+  transition: transform .25s ease;
+}
+.panel.right {
+  left: auto; right: 0;
+  border-right: none; border-left: 1px solid var(--line);
+}
+.panel.collapsed { transform: translateX(-100%); }
+.panel.right.collapsed { transform: translateX(100%); }
+
+.panel-toggle {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  left: 350px; z-index: 1101;
+  width: 22px; height: 64px;
+  border: 1px solid var(--line); border-left: none;
+  background: var(--panel); color: var(--c3);
+  cursor: pointer; font-size: 12px;
+  transition: left .25s ease, right .25s ease;
+}
+.panel-toggle.right {
+  left: auto; right: 350px;
+  border: 1px solid var(--line); border-right: none;
+}
+.panel-toggle.collapsed-pos.left, .panel-toggle.left.collapsed-pos { left: 0; }
+.panel-toggle.right.collapsed-pos { right: 0; }
+.panel-toggle:hover { background: var(--hover); }
+
+.panel-head {
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(0, 59, 0, 0.35), transparent);
+}
+.panel-head.slim { padding: 10px 14px; }
+.panel-head h1 {
+  margin: 0 0 6px; font-size: 17px; font-weight: 400;
+  font-family: var(--font-head);
+  letter-spacing: 1px; color: var(--c3);
+  text-shadow: var(--glow);
+}
+.panel-head h1 span { color: var(--c2); margin-left: 6px; }
+.panel-head h2 {
+  margin: 0; font-size: 13px; font-weight: 400;
+  font-family: var(--font-head);
+}
+
+.totals { display: flex; gap: 18px; align-items: baseline; }
+.totals b { font-size: 28px; color: var(--c3); margin-right: 6px; text-shadow: var(--glow); }
+.total-now b { color: var(--c2); }
+.totals small { color: var(--muted); font-size: 11px; }
+
+.uptime {
+  display: flex; gap: 14px; margin-top: 8px;
+  font-size: 11px; color: var(--muted);
+}
+.uptime b {
+  color: var(--c3); font-family: var(--font-num);
+  font-weight: 700; font-style: italic; margin-left: 4px;
+}
+
+.offline {
+  margin-top: 8px; padding: 4px 8px;
+  background: var(--danger-soft); border: 1px solid var(--danger);
+  color: var(--danger); font-size: 12px; text-align: center;
+}
+
+.panel-scroll { flex: 1; overflow-y: auto; padding: 8px 10px 20px; }
+
+/* ---------------- boxy ---------------- */
+.box {
+  margin-bottom: 12px; padding: 10px 12px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  box-shadow: var(--glow);
+}
+.box h2 {
+  margin: 0 0 8px; font-size: 12px; font-weight: 400;
+  font-family: var(--font-head);
+  color: var(--c3); letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 6px;
+}
+.box h2 small { color: var(--muted); font-size: 9px; font-family: var(--font); }
+.box h3 {
+  margin: 12px 0 6px; font-size: 10px; font-weight: 400;
+  font-family: var(--font-head);
+  color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase;
+}
+.box h2.mil-h { color: var(--danger); }
+
+.badge {
+  margin-left: auto; padding: 1px 8px;
+  background: var(--c1); color: #fff; font-size: 11px;
+}
+
+.empty { color: var(--muted); font-size: 12px; text-align: center; padding: 10px 0; }
+
+/* ---------------- statistiky ---------------- */
+.records { display: flex; flex-direction: column; gap: 6px; }
+.rec {
+  padding: 6px 8px;
+  background: var(--soft2); cursor: pointer;
+  border: 1px solid transparent;
+}
+.rec:hover { background: var(--hover); border-color: var(--line); }
+.rec label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.rec-val { font-size: 14px; color: var(--c3); }
+.rec-val small { color: var(--muted); }
+
+.airlines { margin: 0; padding: 0; font-size: 13px; list-style: none; counter-reset: aero; }
+.airlines li {
+  margin: 3px 0; counter-increment: aero;
+  display: flex; align-items: baseline; gap: 6px;
+}
+.airlines li::before {
+  content: counter(aero) '.';
+  color: var(--muted); min-width: 20px; text-align: right; flex-shrink: 0;
+}
+.airlines .nm {
+  flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.airlines .n { color: var(--c3); margin-left: auto; flex-shrink: 0; }
+
+.manuf { font-size: 12px; }
+.manuf .mrow { margin: 4px 0; }
+.manuf .mname { display: flex; justify-content: space-between; }
+.manuf .mname span:last-child { color: var(--c3); }
+.manuf .mbar {
+  height: 5px; margin-top: 2px;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
+  box-shadow: var(--glow);
+}
+
+/* ---------------- taby rozsahů ---------------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.tabs button {
+  flex: 1; padding: 4px 2px; font-family: var(--font); font-size: 11px;
+  letter-spacing: 0.05em;
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--line); cursor: pointer;
+}
+.tabs button.active {
+  background: var(--c1); color: var(--c3); border-color: var(--c2);
+  box-shadow: var(--glow);
+}
+body.light-ui .tabs button.active { color: #fff; }
+.tabs button:hover:not(.active) { background: var(--hover); color: var(--text); }
+
+/* ---------------- seznamy letadel ---------------- */
+.aclist { max-height: 220px; overflow-y: auto; }
+.aclist.tall { max-height: 300px; }
+.acrow {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 6px; cursor: pointer;
+  border-bottom: 1px solid var(--sep);
+}
+.acrow:hover { background: var(--hover); }
+.acrow.selected { background: rgba(0, 255, 65, 0.12); box-shadow: inset 2px 0 0 var(--c3); }
+body.light-ui .acrow.selected { background: rgba(0, 143, 17, 0.14); }
+.acrow .who { flex: 1; min-width: 0; }
+.acrow .cs { font-size: 13px; color: var(--text); }
+.acrow.mil .cs { color: var(--danger); }
+.acrow .sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acrow .nums { text-align: right; font-size: 10px; color: var(--muted); white-space: nowrap; }
+.acrow .nums b { display: block; color: var(--c3); font-weight: 400; font-size: 11px; }
+.acrow .live-dot {
+  width: 7px; height: 7px;
+  background: var(--c3); box-shadow: 0 0 6px var(--c3);
+}
+.acrow .live-dot.off { background: var(--muted); box-shadow: none; opacity: .4; }
+
+/* ---------------- notifikace ---------------- */
+.notifs { max-height: 320px; overflow-y: auto; }
+.notif {
+  padding: 7px 9px; margin-bottom: 6px;
+  font-size: 12px; cursor: pointer;
+  background: var(--soft);
+  border-left: 3px solid var(--c2);
+  position: relative; padding-right: 26px;
+}
+.notif.military {
+  border-left-color: var(--danger);
+  background: var(--danger-soft);
+}
+.notif.military { color: var(--text); }
+.notif.returning { border-left-color: var(--c3); }
+.notif.proximity { border-left-color: var(--ac-normal); }
+.notif.overhead { border-left-color: var(--ac-normal); background: rgba(0, 192, 243, 0.10); }
+.notif .t { color: var(--muted); font-size: 10px; float: right; }
+.notif:hover { background: var(--hover); }
+.notif .nx {
+  position: absolute; top: 4px; right: 4px;
+  width: 17px; height: 17px; border: none;
+  background: transparent; color: var(--muted);
+  font-size: 11px; line-height: 1; cursor: pointer;
+}
+.notif .nx:hover { background: var(--danger); color: #fff; }
+
+/* ---------------- detail ---------------- */
+.detail { font-size: 13px; }
+.detail .dhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.detail .dhead .cs { font-size: 24px; color: var(--c3); text-shadow: var(--glow); }
+.detail .dhead .flag { font-size: 20px; }
+.detail .dhead .livetag {
+  margin-left: auto; font-size: 10px; padding: 2px 8px;
+  background: var(--soft); color: var(--c3); border: 1px solid var(--c3);
+  box-shadow: var(--glow);
+}
+.detail .dhead .livetag.off {
+  color: var(--muted); border-color: var(--muted);
+  background: transparent; box-shadow: none;
+}
+.detail .typename { color: var(--muted); margin-bottom: 8px; font-style: italic; }
+.detail .route {
+  margin: 8px 0; padding: 7px 9px;
+  background: var(--soft2); font-size: 12px;
+  border: 1px solid var(--line);
+}
+.detail .route .arr { color: var(--c3); margin: 0 6px; }
+.detail table { width: 100%; border-collapse: collapse; }
+.detail td { padding: 3px 4px; vertical-align: top; border-bottom: 1px solid var(--sep); }
+.detail td:first-child { color: var(--muted); width: 40%; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.detail td:last-child { color: var(--text); }
+.detail .multi { color: var(--c3); }
+.detail .multi small { color: var(--muted); }
+.detail .maxes { margin-top: 8px; display: flex; gap: 6px; }
+.detail .maxes div {
+  flex: 1; text-align: center; padding: 6px 2px;
+  background: var(--soft); border: 1px solid var(--line);
+}
+.detail .maxes b { display: block; color: var(--c3); font-weight: 400; font-size: 13px; }
+.detail .maxes small { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+
+/* ---------------- horní lišta ---------------- */
+/* lišta tlačítek sedí vlevo od pravého panelu a posouvá se s ním */
+#topbar {
+  position: absolute; top: 10px; right: 360px; z-index: 1102;
+  transition: right .25s ease;
+}
+#topbar.folded { right: 32px; }
+#topbar button {
+  font-family: var(--font); font-size: 13px;
+  letter-spacing: 0.05em;
+  padding: 7px 14px; cursor: pointer;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: var(--glow);
+  backdrop-filter: blur(8px);
+}
+#topbar button:hover { background: var(--hover); box-shadow: var(--glow-strong); }
+
+/* ---------------- nastavení ---------------- */
+.overlay {
+  position: absolute; inset: 0; z-index: 1200;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex; align-items: center; justify-content: center;
+}
+.settings {
+  width: 380px; max-width: 94vw; max-height: 88vh; overflow-y: auto;
+  background: var(--panel-solid); border: 1px solid var(--c2);
+  padding: 18px 20px;
+  box-shadow: var(--glow-strong);
+}
+.settings h2 {
+  margin: 0 0 10px; font-weight: 400; font-size: 15px;
+  font-family: var(--font-head); color: var(--c3); letter-spacing: 1px;
+}
+.settings h3 {
+  margin: 14px 0 6px; font-size: 10px; font-weight: 400;
+  font-family: var(--font-head);
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--line); padding-bottom: 3px;
+}
+.switch {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 2px; font-size: 14px; cursor: pointer;
+}
+.switch.sub { padding-left: 12px; }
+.switch .lbl { flex: 1; }
+.switch select {
+  font-family: var(--font); background: var(--panel-solid); color: var(--text);
+  border: 1px solid var(--line); padding: 3px 6px;
+}
+.switch input { display: none; }
+.switch span:not(.lbl) {
+  width: 36px; height: 20px; flex-shrink: 0;
+  background: var(--c1); border: 1px solid var(--line);
+  position: relative; transition: background .15s;
+}
+.switch span:not(.lbl)::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px;
+  background: var(--muted); transition: left .15s, background .15s;
+}
+.switch input:checked + span { background: var(--c1); border-color: var(--c2); }
+.switch input:checked + span::after { left: 18px; background: var(--c3); box-shadow: 0 0 6px var(--c3); }
+#btn-settings-close {
+  margin-top: 16px; width: 100%; padding: 8px;
+  font-family: var(--font); font-size: 14px; letter-spacing: 0.05em;
+  background: var(--c1); color: var(--c3); border: 1px solid var(--c2);
+  cursor: pointer;
+}
+body.light-ui #btn-settings-close { color: #fff; }
+#btn-settings-close:hover { background: var(--c2); color: #000; box-shadow: var(--glow); }
+
+/* ---------------- číselné / mixované údaje (Kanit) ---------------- */
+.totals b, .rec-val, .airlines .n, .acrow .cs, .acrow .nums, .acrow .nums b,
+.detail .dhead .cs, .detail .multi, .detail .maxes b, .badge,
+.manuf .mname span:last-child, .notif .t {
+  font-family: var(--font-num); font-weight: 700; font-style: italic;
+}
+
+/* ---------------- vlajky (obrázky) ---------------- */
+.flg {
+  height: 12px; vertical-align: -1px;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.45);
+}
+.acrow .flag { display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0; }
+.acrow .flag .flg { height: 11px; }
+.acrow .flag .isotxt { font-size: 8px; color: var(--muted); margin-top: 1px; letter-spacing: 1px; }
+.detail .dhead .flg { height: 16px; }
+.detail .isotxt { color: var(--muted); font-size: 11px; margin-left: 4px; }
+
+/* ---------------- zavírací tlačítka ---------------- */
+.xbtn {
+  margin-left: auto; width: 20px; height: 20px; flex-shrink: 0;
+  border: 1px solid var(--line);
+  background: transparent; color: var(--muted);
+  font-size: 11px; line-height: 1; cursor: pointer;
+  font-family: var(--font);
+}
+.xbtn:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+/* ---------------- foto letadla (vysouvací) ---------------- */
+.photo-wrap {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.45s ease;
+  margin: 0 0 8px;
+}
+.photo-wrap.open { max-height: 260px; }
+.photo-wrap img {
+  width: 100%; display: block;
+  border: 1px solid var(--line);
+  box-shadow: var(--glow);
+}
+.photo-wrap .credit {
+  font-size: 10px; color: var(--muted); text-align: right; padding: 2px 4px;
+}
+.photo-wrap .credit a { color: var(--c3); text-decoration: none; }
+
+/* ---------------- ikony letadel na mapě ---------------- */
+.acicon { background: none !important; border: none !important; }
+.acicon .rot { transition: transform .8s linear; will-change: transform; }
+.acicon svg { display: block; filter: drop-shadow(0 0 3px rgba(0,0,0,.7)); }
+.acicon.sel svg { filter: drop-shadow(0 0 6px var(--ac-normal)); }
+
+.leaflet-tooltip.actt {
+  background: var(--panel-solid); color: var(--text);
+  border: 1px solid var(--line); font-family: var(--font); font-size: 11px;
+  border-radius: 0;
+}
+
+/* ---------------- scrollbary ---------------- */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--c1); }
+::-webkit-scrollbar-thumb:hover { background: var(--c2); }
+
+/* leaflet ovládání – zoom ve stylu tlačítek Domů/Nastavení,
+   posouvá se spolu s pravou lištou */
+.leaflet-bottom.leaflet-right {
+  right: 360px; transition: right .25s ease;
+}
+body.right-folded .leaflet-bottom.leaflet-right { right: 32px; }
+.leaflet-control-zoom {
+  border: none !important; box-shadow: none !important;
+}
+.leaflet-control-zoom a {
+  background: var(--panel) !important; color: var(--text) !important;
+  border: 1px solid var(--line) !important; border-radius: 0 !important;
+  width: 34px !important; height: 34px !important;
+  line-height: 32px !important; font-size: 16px !important;
+  margin-top: 6px; backdrop-filter: blur(8px);
+  font-family: var(--font);
+  box-shadow: var(--glow);
+}
+.leaflet-control-zoom a:hover { background: var(--hover) !important; }
+.leaflet-control-attribution {
+  background: rgba(0,0,0,.6) !important; color: var(--muted) !important;
+  font-size: 9px !important;
+}
+body.light-ui .leaflet-control-attribution { background: rgba(255,255,255,.6) !important; }
+.leaflet-control-attribution a { color: var(--c3) !important; }
+
+@media (max-width: 900px) {
+  .panel { width: 290px; }
+  .panel-toggle { left: 290px; }
+  .panel-toggle.right { left: auto; right: 290px; }
+  #topbar { right: 300px; }
+  #topbar.folded { right: 32px; }
+  .leaflet-bottom.leaflet-right { right: 300px; }
+  body.right-folded .leaflet-bottom.leaflet-right { right: 32px; }
+}

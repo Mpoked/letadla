@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flightradar1090</title>
+<link rel="stylesheet" href="libs/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-ui">
+
+<div id="map"></div>
+
+<!-- ============ LEVÝ SLOUPEC (hlavní) ============ -->
+<aside id="panel-left" class="panel">
+  <header class="panel-head">
+    <h1>FLIGHTRADAR<span>1090</span></h1>
+    <div class="totals">
+      <div class="total-big"><b id="total-count">–</b><small>letadel celkem</small></div>
+      <div class="total-now"><b id="live-count">–</b><small>právě teď</small></div>
+    </div>
+    <div class="uptime">
+      <span title="Doba běhu tohoto spuštění">▷ session <b id="uptime-session">–</b></span>
+      <span title="Celková doba běhu za celou dobu">Σ celkem <b id="uptime-total">–</b></span>
+    </div>
+    <div id="offline-banner" class="offline hidden">dump1090 nedostupný</div>
+  </header>
+
+  <div class="panel-scroll">
+
+    <section class="box" id="box-stats">
+      <h2>Statistiky</h2>
+      <div class="records">
+        <div class="rec" id="rec-highest"><label>Nejvýše</label><div class="rec-val">–</div></div>
+        <div class="rec" id="rec-fastest"><label>Nejrychleji</label><div class="rec-val">–</div></div>
+        <div class="rec" id="rec-farthest"><label>Nejdál</label><div class="rec-val">–</div></div>
+        <div class="rec" id="rec-maxonline"><label>Nejvíc online najednou</label><div class="rec-val">–</div></div>
+        <div class="rec" id="rec-longest"><label>Nejdéle viděné letadlo</label><div class="rec-val">–</div></div>
+        <div class="rec" id="rec-closest"><label>Nejbližší letadlo</label><div class="rec-val">–</div></div>
+      </div>
+      <h3>Top 10 aerolinek</h3>
+      <ol id="stat-airlines" class="airlines"></ol>
+      <h3>Výrobci letadel</h3>
+      <div id="stat-manufacturers" class="manuf"></div>
+    </section>
+
+    <section class="box" id="box-history">
+      <h2>Historie <span id="history-count" class="badge">0</span></h2>
+      <nav class="tabs" id="range-tabs">
+        <button data-range="now">60 s</button>
+        <button data-range="1h">1 h</button>
+        <button data-range="today" class="active">Dnes</button>
+        <button data-range="24h">24 h</button>
+        <button data-range="week">Týden</button>
+        <button data-range="all">Vše</button>
+      </nav>
+      <div id="history-list" class="aclist tall"></div>
+    </section>
+
+    <section class="box" id="box-normal">
+      <h2>Letadla <small>(30 minut)</small> <span id="normal-count" class="badge">0</span></h2>
+      <div id="normal-list" class="aclist"></div>
+    </section>
+
+    <section class="box" id="box-military">
+      <h2 class="mil-h">Vojenská letadla <small>(all-time)</small> <span id="military-count" class="badge">0</span></h2>
+      <div id="military-list" class="aclist"></div>
+    </section>
+
+  </div>
+</aside>
+<button id="toggle-left" class="panel-toggle left" title="Schovat / ukázat hlavní sloupec">◀</button>
+
+<!-- ============ PRAVÝ SLOUPEC (vedlejší) ============ -->
+<aside id="panel-right" class="panel right">
+  <header class="panel-head slim">
+    <h2>Notifikace <span id="notif-count" class="badge">0</span></h2>
+  </header>
+  <div class="panel-scroll">
+    <section class="box">
+      <div id="notif-list" class="notifs"><div class="empty">Zatím žádné notifikace</div></div>
+    </section>
+    <section class="box" id="box-detail">
+      <h2>Detail letadla <button id="detail-close" class="xbtn hidden" title="Zavřít detail">✕</button></h2>
+      <div id="detail" class="detail"><div class="empty">Klikni na letadlo na mapě<br>nebo v seznamu</div></div>
+    </section>
+  </div>
+</aside>
+<button id="toggle-right" class="panel-toggle right" title="Schovat / ukázat vedlejší sloupec">▶</button>
+
+<!-- ============ HORNÍ LIŠTA ============ -->
+<div id="topbar">
+  <button id="btn-home" title="Vycentrovat mapu na přijímač">⌂ Domů</button>
+  <button id="btn-settings" title="Nastavení">⚙ Nastavení</button>
+</div>
+
+<!-- ============ NASTAVENÍ ============ -->
+<div id="settings-overlay" class="overlay hidden">
+  <div class="settings">
+    <h2>Nastavení</h2>
+
+    <h3>Vrstvy mapy</h3>
+    <label class="switch"><input type="checkbox" id="set-heatmap"><span></span>Heatmapa (nejvytíženější místa)</label>
+    <label class="switch sub"><span class="lbl">Rozsah heatmapy</span>
+      <select id="set-heatmap-range">
+        <option value="24h">posledních 24 h</option>
+        <option value="week">poslední týden</option>
+        <option value="all" selected>celkově</option>
+      </select>
+    </label>
+    <label class="switch"><input type="checkbox" id="set-history-map" checked><span></span>Historie na mapě (tečky)</label>
+    <label class="switch"><input type="checkbox" id="set-trails" checked><span></span>Trajektorie vybraného letadla</label>
+
+    <h3>Upozornění</h3>
+    <label class="switch"><input type="checkbox" id="set-mil-sound" checked><span></span>Zvukový ping – vojenská letadla</label>
+    <label class="switch"><input type="checkbox" id="set-mil-notif" checked><span></span>Notifikace – vojenská letadla</label>
+    <label class="switch"><input type="checkbox" id="set-return-notif" checked><span></span>Notifikace – návraty (po ≥ 15 min)</label>
+    <label class="switch"><input type="checkbox" id="set-prox-notif" checked><span></span>Notifikace – přelet do 5 km</label>
+    <label class="switch"><input type="checkbox" id="set-overhead-notif" checked><span></span>Notifikace – přelet přímo nad námi (do 3 km)</label>
+
+    <h3>Vzhled</h3>
+    <label class="switch"><input type="checkbox" id="set-dark-ui" checked><span></span>Tmavé UI</label>
+    <label class="switch"><input type="checkbox" id="set-dark-map" checked><span></span>Tmavá mapa</label>
+
+    <button id="btn-settings-close">Zavřít</button>
+  </div>
+</div>
+
+<script src="libs/leaflet.js"></script>
+<script src="libs/leaflet-heat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
