@@ -8,8 +8,13 @@ cd /d "%~dp0"
 if not exist config.ini (
     echo Zakladam config.ini z config.example.ini...
     copy /y config.example.ini config.ini >nul
-    echo UPRAV SI v config.ini polohu prijimace ^(sekce [prijimac]^).
     echo.
+    echo VYPLN si v config.ini polohu sve anteny - sekce [prijimac],
+    echo klice lat a lon. Bez toho server nenabehne.
+    echo.
+    start notepad config.ini
+    pause
+    exit /b
 )
 
 if not exist backend\lookup.sqlite (

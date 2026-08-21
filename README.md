@@ -73,7 +73,7 @@ RTL-SDR ──► dump1090.exe ──SBS feed (TCP 30003)──► backend/serve
 ```bat
 :: 1) nastavit polohu přijímače
 copy config.example.ini config.ini
-:: ...a v [prijimac] přepsat lat/lon tou svou
+:: ...a v [prijimac] vyplnit lat/lon své antény
 
 :: 2) stáhnout podkladové databáze letadel (jen jednou, ~100 MB)
 dump1090.exe --update
@@ -113,12 +113,13 @@ přijímače je soukromá věc. Vzor se všemi volbami je `config.example.ini`:
 copy config.example.ini config.ini
 ```
 
-`start.bat` to udělá sám, když `config.ini` chybí. Pak už jen v sekci
-`[prijimac]` přepiš příkladovou polohu (Praha) tou svou.
+`start.bat` to udělá sám, když `config.ini` chybí — rovnou ho otevře
+v Poznámkovém bloku. Vyplnit musíš jen sekci `[prijimac]`, zbytek má
+rozumné výchozí hodnoty.
 
 | Sekce / klíč | Výchozí | Význam |
 |---|---|---|
-| `[prijimac] lat` / `lon` | `50.0755`, `14.4378` | poloha přijímače (střed mapy, výpočet vzdáleností) |
+| `[prijimac] lat` / `lon` | **musíš vyplnit** | poloha přijímače (střed mapy, výpočet vzdáleností) |
 | `[web] port` | `8081` | port webu flightradar1090 |
 | `[feed] host` / `port` | `127.0.0.1`, `30003` | odkud číst SBS feed |
 | `[dump1090] spustit` | `true` | backend si dump1090 spustí sám; `false` = spustíš ho ručně |
@@ -126,8 +127,9 @@ copy config.example.ini config.ini
 | `[dump1090] vypnout_web_8080` | `true` | odsune web dump1090 z portu 8080 na loopback |
 | `[dump1090] web_port` | `8899` | kam ten skrytý web odsunout |
 
-> Bez `config.ini` server nespadne — vezme hodnoty z `config.example.ini`
-> a na startu upozorní, že jede s příkladovou polohou.
+> Poloha přijímače nemá žádnou výchozí hodnotu — dokud ji nevyplníš,
+> `server.py` se nespustí a napíše, co doplnit. V repozitáři proto žádné
+> souřadnice nejsou.
 
 > Poznámka: tato build dump1090 při `--net` zakládá HTTP listener bezpodmínečně,
 > takže web na 8080 nejde úplně vypnout configem — proto ho backend jen odsune

@@ -80,8 +80,10 @@ def _cfg_get(sekce, klic, vychozi, typ=str):
         return vychozi
 
 
-PRIJIMAC_LAT = _cfg_get("prijimac", "lat", 50.0755, float)
-PRIJIMAC_LON = _cfg_get("prijimac", "lon", 14.4378, float)
+# poloha prijimace nema zadnou rozumnou vychozi hodnotu - musi ji vyplnit
+# uzivatel v config.ini, jinak server.py skonci s hlaskou (viz main())
+PRIJIMAC_LAT = _cfg_get("prijimac", "lat", None, float)
+PRIJIMAC_LON = _cfg_get("prijimac", "lon", None, float)
 
 PORT = _cfg_get("web", "port", 8081, int)   # jediny web (flightradar1090)
 
@@ -1263,12 +1265,19 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     print("=== FLIGHTRADAR1090 BACKEND ===")
-    if MA_CONFIG:
-        print("Config: {}".format(CFG_CESTA))
-    else:
-        print("POZOR: chybi config.ini - jedu podle config.example.ini,")
-        print("       takze poloha prijimace je PRIKLADOVA (Praha).")
-        print("       Zkopiruj config.example.ini na config.ini a uprav ji.")
+    if not MA_CONFIG:
+        print("CHYBA: chybi config.ini")
+        print("    Zkopiruj config.example.ini na config.ini")
+        print("    a vypln v sekci [prijimac] polohu sve anteny.")
+        sys.exit(1)
+    if PRIJIMAC_LAT is None or PRIJIMAC_LON is None:
+        print("CHYBA: v config.ini neni vyplnena poloha prijimace")
+        print("    Doplnit do {}:".format(CFG_CESTA))
+        print("        [prijimac]")
+        print("        lat = <zemepisna sirka, napr. z Google Maps>")
+        print("        lon = <zemepisna delka>")
+        sys.exit(1)
+    print("Config: {}".format(CFG_CESTA))
     print("Prijimac: {:.4f}, {:.4f}".format(PRIJIMAC_LAT, PRIJIMAC_LON))
     if not os.path.exists(LOOKUP_CESTA):
         print("CHYBA: chybi lookup.sqlite - spust nejdriv:")

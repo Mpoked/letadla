@@ -14,16 +14,30 @@ JAK SPUSTIT:
     python test_feed.py
 """
 
+import configparser
 import functools
 import json
 import math
+import os
+import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 print = functools.partial(print, flush=True)
 
 START = time.time()
-LAT0, LON0 = 50.0755, 14.4378   # priklad, jen pro testovaci feed
+
+# Stred simulace = poloha prijimace z config.ini, aby simulovana letadla
+# lezela v okoli tve anteny (definuji se nize jako odchylky od tohohle bodu).
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_cfg = configparser.ConfigParser()
+_cfg.read(os.path.join(REPO, "config.ini"), encoding="utf-8")
+try:
+    LAT0 = _cfg.getfloat("prijimac", "lat")
+    LON0 = _cfg.getfloat("prijimac", "lon")
+except Exception:
+    print("CHYBA: v config.ini neni vyplnena poloha prijimace ([prijimac] lat/lon)")
+    sys.exit(1)
 
 
 def posun(lat, lon, track_deg, dist_km):
@@ -33,24 +47,26 @@ def posun(lat, lon, track_deg, dist_km):
     return lat + dlat, lon + dlon
 
 
-# definice letadel: [hex, callsign, lat, lon, alt_ft, speed_kt, track,
+# definice letadel: [hex, callsign, dlat, dlon, alt_ft, speed_kt, track,
 #                    vert, squawk, objevi_se_s, zmizi_s, zataceni_deg_s]
+# dlat/dlon = odchylka startovni pozice od prijimace ve stupnich
 LETADLA = [
-    ["49D123", "CSA123", 49.75, 18.40, 36000, 450, 240, 0, "1000", 0, 10**9, 2.0],
-    ["3C6591", "DLH456", 49.10, 17.80, 39000, 505, 75, 64, "2157", 0, 10**9, 0.0],
-    ["49D8AA", "OKFLY", 49.46, 18.30, 3500, 95, 180, -128, "7000", 0, 10**9, -1.5],
-    ["4B1DEF", "", 49.90, 18.90, 24000, 380, 300, 0, "4321", 20, 21.5, 0.0],
-    ["AE01CE", "ARMY01", 49.05, 18.70, 28000, 420, 340, 0, "5263", 25, 10**9, 1.0],
+    ["49D123", "CSA123", 0.34, 0.18, 36000, 450, 240, 0, "1000", 0, 10**9, 2.0],
+    ["3C6591", "DLH456", -0.31, -0.42, 39000, 505, 75, 64, "2157", 0, 10**9, 0.0],
+    ["49D8AA", "OKFLY", 0.05, 0.08, 3500, 95, 180, -128, "7000", 0, 10**9, -1.5],
+    ["4B1DEF", "", 0.49, 0.68, 24000, 380, 300, 0, "4321", 20, 21.5, 0.0],
+    ["AE01CE", "ARMY01", -0.36, 0.48, 28000, 420, 340, 0, "5263", 25, 10**9, 1.0],
 ]
 
 
 def stav_letadel():
     t = time.time() - START
     vysledek = []
-    for (hx, cs, lat, lon, alt, spd, trk, vert, sq,
+    for (hx, cs, dlat, dlon, alt, spd, trk, vert, sq,
          od, do, zataceni) in LETADLA:
         if t < od or t > do:
             continue
+        lat, lon = LAT0 + dlat, LON0 + dlon
         let = t - od
         # zataceni + posun po draze
         kurz = (trk + zataceni * let) % 360
