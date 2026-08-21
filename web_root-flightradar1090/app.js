@@ -35,7 +35,7 @@ var currentRange = 'today';
 var routeCache = {};     // callsign -> route odpoved
 var fotoCache = {};      // icao -> {src, link, credit} | null
 var posledniDetail = null;
-var cfg = { lat: 50.0755, lon: 14.4378 };
+var cfg = { lat: 50.0755, lon: 14.4378 };  // jen nez dorazi /api/config
 var VYCHOZI_ZOOM = 9;
 
 var $ = function (id) { return document.getElementById(id); };

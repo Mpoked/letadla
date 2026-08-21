@@ -23,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 print = functools.partial(print, flush=True)
 
 START = time.time()
-LAT0, LON0 = 50.0755, 14.4378
+LAT0, LON0 = 50.0755, 14.4378   # priklad, jen pro testovaci feed
 
 
 def posun(lat, lon, track_deg, dist_km):

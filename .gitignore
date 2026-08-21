@@ -52,6 +52,9 @@ dump1090-headless.cfg
 __pycache__/
 *.pyc
 
+# --- flightradar1090: lokalni konfigurace (poloha prijimace je soukroma) ---
+config.ini
+
 # --- flightradar1090: databaze a stazena data (nepatri do gitu) ---
 backend/*.db
 backend/*.sqlite

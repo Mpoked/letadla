@@ -5,6 +5,13 @@ rem Ten si dump1090.exe spusti SAM (skryte na pozadi) a napoji se na
 rem jeho SBS feed (port 30003). Jediny web je http://localhost:8081.
 cd /d "%~dp0"
 
+if not exist config.ini (
+    echo Zakladam config.ini z config.example.ini...
+    copy /y config.example.ini config.ini >nul
+    echo UPRAV SI v config.ini polohu prijimace ^(sekce [prijimac]^).
+    echo.
+)
+
 if not exist backend\lookup.sqlite (
     echo Prvni spusteni - sestavuji vyhledavaci databazi...
     python backend\build_lookup.py

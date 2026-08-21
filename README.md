@@ -71,21 +71,25 @@ RTL-SDR ──► dump1090.exe ──SBS feed (TCP 30003)──► backend/serve
 ## První spuštění
 
 ```bat
-:: 1) stáhnout podkladové databáze letadel (jen jednou, ~100 MB)
+:: 1) nastavit polohu přijímače
+copy config.example.ini config.ini
+:: ...a v [prijimac] přepsat lat/lon tou svou
+
+:: 2) stáhnout podkladové databáze letadel (jen jednou, ~100 MB)
 dump1090.exe --update
 
-:: 2) sestavit vyhledávací databázi (jen jednou; ~700 tis. letadel)
+:: 3) sestavit vyhledávací databázi (jen jednou; ~700 tis. letadel)
 python backend\build_lookup.py
 
-:: 3) spustit vše
+:: 4) spustit vše
 start.bat
 ```
 
 `start.bat` spustí `backend\server.py` (ten si dump1090 spustí sám)
 a otevře `http://localhost:8081`. Nic dalšího ručně spouštět netřeba.
 
-> Při úplně prvním spuštění si `start.bat` krok 2 udělá sám,
-> pokud `backend\lookup.sqlite` chybí.
+> `start.bat` si kroky 1 a 3 udělá sám, pokud `config.ini`
+> nebo `backend\lookup.sqlite` chybí.
 
 ### Databáze nejsou v repozitáři
 
@@ -102,16 +106,28 @@ lokálně a je v `.gitignore`:
 
 ## Konfigurace
 
-Vše se nastavuje konstantami na začátku `backend/server.py`:
+Vše se nastavuje v **`config.ini`** v kořeni repa. Ten v gitu není — poloha
+přijímače je soukromá věc. Vzor se všemi volbami je `config.example.ini`:
 
-| Konstanta | Výchozí | Význam |
+```bat
+copy config.example.ini config.ini
+```
+
+`start.bat` to udělá sám, když `config.ini` chybí. Pak už jen v sekci
+`[prijimac]` přepiš příkladovou polohu (Praha) tou svou.
+
+| Sekce / klíč | Výchozí | Význam |
 |---|---|---|
-| `PRIJIMAC_LAT` / `PRIJIMAC_LON` | `50.0755`, `14.4378` | poloha přijímače (střed mapy, výpočet vzdáleností) |
-| `PORT` | `8081` | port webu flightradar1090 |
-| `SPUSTIT_DUMP1090` | `True` | backend si dump1090 spustí sám; `False` = spustíš ho ručně |
-| `DUMP1090_EXE` | `../dump1090.exe` | cesta k dekodéru |
-| `VYPNOUT_WEB_8080` | `True` | odsune web dump1090 z portu 8080 na loopback `8899` |
-| `SBS_HOST` / `SBS_PORT` | `127.0.0.1`, `30003` | odkud číst SBS feed |
+| `[prijimac] lat` / `lon` | `50.0755`, `14.4378` | poloha přijímače (střed mapy, výpočet vzdáleností) |
+| `[web] port` | `8081` | port webu flightradar1090 |
+| `[feed] host` / `port` | `127.0.0.1`, `30003` | odkud číst SBS feed |
+| `[dump1090] spustit` | `true` | backend si dump1090 spustí sám; `false` = spustíš ho ručně |
+| `[dump1090] exe` | `dump1090.exe` | cesta k dekodéru (relativně od kořene repa) |
+| `[dump1090] vypnout_web_8080` | `true` | odsune web dump1090 z portu 8080 na loopback |
+| `[dump1090] web_port` | `8899` | kam ten skrytý web odsunout |
+
+> Bez `config.ini` server nespadne — vezme hodnoty z `config.example.ini`
+> a na startu upozorní, že jede s příkladovou polohou.
 
 > Poznámka: tato build dump1090 při `--net` zakládá HTTP listener bezpodmínečně,
 > takže web na 8080 nejde úplně vypnout configem — proto ho backend jen odsune
@@ -156,6 +172,8 @@ backend/
   lookup.sqlite              vyhledávací databáze (generovaná, mimo git)
   flightradar1090.db         nalogovaná data (generovaná, mimo git)
 web_root-flightradar1090/    webové UI (index.html, style.css, app.js, fonts/, flags/, libs/)
+config.example.ini           vzor konfigurace (v gitu)
+config.ini                   tvoje nastavení – poloha přijímače, porty (mimo git)
 start.bat                    spouštěč (jen server.py + otevře prohlížeč)
 dump1090.exe                 dekodér (běží skrytě na pozadí)
 src/, web_root-Tar1090/, …   upstream dump1090 (gvanem)

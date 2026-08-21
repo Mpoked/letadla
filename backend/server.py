@@ -17,6 +17,10 @@ JAK SPUSTIT:
     python server.py
     (dump1090.exe si spusti a hlida sam; napoji se na jeho SBS feed 30003)
 
+NASTAVENI:
+    ../config.ini (vzor: ../config.example.ini) - poloha prijimace,
+    porty, chovani dump1090. config.ini v gitu neni.
+
 API:
     /api/config     ... poloha prijimace atd.
     /api/live       ... aktualni letadla (obohacena)
@@ -30,6 +34,7 @@ API:
     /api/route      ... ?callsign=XXX          trasa letu (adsbdb.com, cache)
 """
 
+import configparser
 import functools
 import json
 import math
@@ -53,30 +58,54 @@ print = functools.partial(print, flush=True)
 ZDE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ZDE)
 
-PRIJIMAC_LAT = 50.0755
-PRIJIMAC_LON = 14.4378
+# --- config.ini ------------------------------------------------------
+# Nastaveni se cte z config.ini v koreni repa. Ten v gitu NENI (poloha
+# prijimace je soukroma vec) - vzor je config.example.ini, ktery se cte
+# jako prvni, takze slouzi zaroven jako vychozi hodnoty.
+CFG_VZOR = os.path.join(REPO, "config.example.ini")
+CFG_CESTA = os.path.join(REPO, "config.ini")
 
-PORT = 8081                   # jediny web (flightradar1090) - port 8081
+_cfg = configparser.ConfigParser()
+_cfg.read([CFG_VZOR, CFG_CESTA], encoding="utf-8")
+MA_CONFIG = os.path.isfile(CFG_CESTA)
+
+
+def _cfg_get(sekce, klic, vychozi, typ=str):
+    """Hodnota z config.ini; kdyz chybi nebo je rozbita, vrati vychozi."""
+    try:
+        if typ is bool:
+            return _cfg.getboolean(sekce, klic)
+        return typ(_cfg.get(sekce, klic))
+    except Exception:
+        return vychozi
+
+
+PRIJIMAC_LAT = _cfg_get("prijimac", "lat", 50.0755, float)
+PRIJIMAC_LON = _cfg_get("prijimac", "lon", 14.4378, float)
+
+PORT = _cfg_get("web", "port", 8081, int)   # jediny web (flightradar1090)
 
 # --- dump1090 jako skryty dekoder na pozadi ---------------------------
 # server.py si dump1090.exe spusti a hlida sam. Kdyz nechces (napr. ho
-# spoustis rucne), nastav SPUSTIT_DUMP1090 = False.
-SPUSTIT_DUMP1090 = True
-DUMP1090_EXE = os.path.join(REPO, "dump1090.exe")   # vedle slozky backend
+# spoustis rucne), dej do config.ini [dump1090] spustit = false.
+SPUSTIT_DUMP1090 = _cfg_get("dump1090", "spustit", True, bool)
+# relativni cesta se bere od korene repa (dump1090.exe vedle slozky backend)
+DUMP1090_EXE = os.path.join(REPO, _cfg_get("dump1090", "exe", "dump1090.exe"))
 # Uvolnit port 8080 od webu dump1090. Tahle build dump1090 s `--net`
 # zaklada HTTP listener bezpodminecne (nejde uplne vypnout configem),
 # takze ho aspon odsuneme na loopback port kam nikdo nechodi -> 8080 volny.
 # server.py si k tomu vyrobi headless kopii dump1090.cfg.
-VYPNOUT_WEB_8080 = True
-DUMP1090_WEB_PORT = 8899  # kam odsunout skryty web dump1090 (jen loopback)
+VYPNOUT_WEB_8080 = _cfg_get("dump1090", "vypnout_web_8080", True, bool)
+# kam odsunout skryty web dump1090 (jen loopback)
+DUMP1090_WEB_PORT = _cfg_get("dump1090", "web_port", 8899, int)
 # headless cfg musi lezet vedle originalu (kvuli %~dp0 cestam v configu)
 DUMP1090_CFG = os.path.join(REPO, "dump1090.cfg")
 HEADLESS_CFG = os.path.join(REPO, "dump1090-headless.cfg")
 DUMP1090_RESTART_S = 5        # po padu dekoderu pockat a spustit znovu
 
 # --- surovy SBS (BaseStation) feed z dump1090 ------------------------
-SBS_HOST = "127.0.0.1"
-SBS_PORT = 30003
+SBS_HOST = _cfg_get("feed", "host", "127.0.0.1")
+SBS_PORT = _cfg_get("feed", "port", 30003, int)
 SBS_RECONNECT_S = 5           # pauza pred novym pokusem o pripojeni feedu
 FEED_ZIVY_S = 15             # kdyz dele nic nechodi, bereme feed za mrtvy
 LETADLO_ZIVE_S = 60           # do snapshotu jen letadla videna za 60 s
@@ -1234,6 +1263,13 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     print("=== FLIGHTRADAR1090 BACKEND ===")
+    if MA_CONFIG:
+        print("Config: {}".format(CFG_CESTA))
+    else:
+        print("POZOR: chybi config.ini - jedu podle config.example.ini,")
+        print("       takze poloha prijimace je PRIKLADOVA (Praha).")
+        print("       Zkopiruj config.example.ini na config.ini a uprav ji.")
+    print("Prijimac: {:.4f}, {:.4f}".format(PRIJIMAC_LAT, PRIJIMAC_LON))
     if not os.path.exists(LOOKUP_CESTA):
         print("CHYBA: chybi lookup.sqlite - spust nejdriv:")
         print("    python build_lookup.py")
