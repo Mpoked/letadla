@@ -71,18 +71,32 @@ RTL-SDR ──► dump1090.exe ──SBS feed (TCP 30003)──► backend/serve
 ## První spuštění
 
 ```bat
-:: 1) sestavit vyhledávací databázi (jen jednou; ~700 tis. letadel)
+:: 1) stáhnout podkladové databáze letadel (jen jednou, ~100 MB)
+dump1090.exe --update
+
+:: 2) sestavit vyhledávací databázi (jen jednou; ~700 tis. letadel)
 python backend\build_lookup.py
 
-:: 2) spustit vše
+:: 3) spustit vše
 start.bat
 ```
 
 `start.bat` spustí `backend\server.py` (ten si dump1090 spustí sám)
 a otevře `http://localhost:8081`. Nic dalšího ručně spouštět netřeba.
 
-> Při úplně prvním spuštění si `start.bat` databázi sestaví sám,
+> Při úplně prvním spuštění si `start.bat` krok 2 udělá sám,
 > pokud `backend\lookup.sqlite` chybí.
+
+### Databáze nejsou v repozitáři
+
+Žádná `.db` / `.sqlite` ani velká `.csv` v gitu není — všechno se generuje
+lokálně a je v `.gitignore`:
+
+| Soubor | Odkud se vezme |
+|---|---|
+| `aircraft-database.csv`, `aircraft-database.csv.sqlite` | `dump1090.exe --update` (nebo `aircraft-database-update.bat`) |
+| `backend/lookup.sqlite` | `python backend\build_lookup.py` |
+| `backend/flightradar1090.db` | vyrobí si `server.py` sám při prvním běhu |
 
 ---
 
@@ -136,14 +150,14 @@ Vše se nastavuje konstantami na začátku `backend/server.py`:
 
 ```
 backend/
-  server.py          backend: dump1090 supervisor + SBS feed + SQLite + API + web
-  build_lookup.py    sestaví lookup.sqlite z db2 / aircraft-database / hex_staty
-  lookup.sqlite      vyhledávací databáze (registrace, typ, výrobce, stát, mil.)
-  flightradar1090.db         nalogovaná data (letadla, pozice, návštěvy, události)
-  hex_staty.json     hex rozsahy → stát
+  server.py                  backend: dump1090 supervisor + SBS feed + SQLite + API + web
+  build_lookup.py            sestaví lookup.sqlite z db2 / aircraft-database / hex_staty
+  hex_staty.json             hex rozsahy → stát
+  lookup.sqlite              vyhledávací databáze (generovaná, mimo git)
+  flightradar1090.db         nalogovaná data (generovaná, mimo git)
 web_root-flightradar1090/    webové UI (index.html, style.css, app.js, fonts/, flags/, libs/)
-start.bat    spouštěč (jen server.py + otevře prohlížeč)
-dump1090.exe         dekodér (běží skrytě na pozadí)
+start.bat                    spouštěč (jen server.py + otevře prohlížeč)
+dump1090.exe                 dekodér (běží skrytě na pozadí)
 src/, web_root-Tar1090/, …   upstream dump1090 (gvanem)
 ```
 

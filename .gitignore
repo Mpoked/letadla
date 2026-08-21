@@ -51,3 +51,14 @@ artifacts
 dump1090-headless.cfg
 __pycache__/
 *.pyc
+
+# --- flightradar1090: databaze a stazena data (nepatri do gitu) ---
+backend/*.db
+backend/*.sqlite
+aircraft-database.csv
+aircraft-database.csv.sqlite
+# pracovni poznamky a prompty (jen lokalne)
+verejnerepo.txt
+prompt.txt
+prompt2.txt
+poznamky.txt
